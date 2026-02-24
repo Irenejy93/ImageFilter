@@ -1,0 +1,89 @@
+services:
+    modelbuilder:
+        image: trainer:1.0
+        container_name: modelbuilder
+        restart: always
+        ports:
+            - "8787:8888"
+        read_only: true
+        volumes: 
+            - type: bind
+              source: /ailab
+              target: /ailab
+              read_only: false
+            - type: volume
+              source: modelbuilder-home
+              target: /home/ailab
+        working_dir: /ailab/Projects
+        stdin_open: true
+        tty: true
+        environment:
+            - NVIDIA_VISIBLE_DEVICES=3
+            - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+            - OPENBLAS_NUM_THREADS=5
+            - OMP_NUM_THREADS=5
+            - MKL+NUM_THREADS=5
+            - TMPDIR=/tmp 
+        healthcheck:
+            test: ["CMD",'curl','-f','http://localhost:7890/health']
+            interval: 15s
+            timeout: 5s
+            retries: 3
+            start_period: 5s
+        cgroup_parent: /cpu/docker_cgroup
+        deploy:
+            resources:
+                limits:
+                    pids: 1024
+                    memory: 100g
+                reservations:
+                    devices:
+                        - driver: nvidia 
+                          count: all
+                          capabilities : [gpu]
+        networks:
+            - airflow_networks
+        extra_hosts:
+            - "vm-ai-imgdev01:172.22.14.168"
+            - "vm-ai-imgdev01:172.22.14.169"
+            - "vm-ai-imgdev01:172.22.14.170"
+
+    qdrant:
+        image: qdrant:1.0
+        container_name: qdrant
+        restart: always
+        read_only: true
+        ports:
+            - "6333:6333"
+        volumes:
+            - type: bind
+              source: /ailab/qdrant_storage
+              target: /qdrant/storage 
+              read_only: false
+        networks:
+            - airflow_networks
+        tmpfs:
+            - /tmp
+            - /run
+            - /qdrant/snapshots
+        cpu_shares: 1024
+        healthcheck:
+            test: ['CMD','curl','-f','http://localhost:6333/health']
+            intervals: 30s
+            timeout: 10s
+            retries: 3
+            start_period: 10s
+        deploy:
+            resources:
+                limits:
+                    pids: 1024
+                    memory: 50g
+volumes:
+    modelbuilder-home:
+        driver: local
+
+networks:
+    airflow_networks:
+        external: true
+
+

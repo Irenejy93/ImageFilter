@@ -1,0 +1,49 @@
+services:
+  vllm_image_filter:
+    image: vllm:0.11.0
+    runtime: nvidia
+    container_name : vllm_image_filter
+    deploy:
+      resources:
+        limits:
+          pids: 4096
+          memory: 50g
+    environment:
+      CUDA_DEVICE_ORDER:  "PCI_BUS_ID"
+      NVIDIA_VISIBLE_DEVICES: "3"
+    ports:
+      - "18000:8000"
+    volumes:
+      - /ailab/Projects/ImageFilter/models:/home/ailab/models:rw
+      - ./vllm-home:/root
+    ipc: "private"
+    read_only: false
+    tmpfs:
+      - /tmp
+      - /var/tmp
+      - /usr/tmp
+      - /home/ailab/.cache
+      - /home/ailab/.config
+    command:
+      - --model
+      - /home/ailab/models/qwen3-vl-4b
+      - --served-model-name
+      - chatroom_image_filter
+      - --tensor-parallel-size
+      - "1"
+      - --max-model-len
+      - "4096"
+      - --gpu-memory-utilization
+      - "0.4"
+      - --kv-cache-dtype
+      - "fp8-e5m2"
+      - --limit-mm-per-prompt
+      - '{"image":1,"video":0}'
+    cgroup_parent: /cpu/docker_cgroup
+    heatlcheck:
+      test: ["CMD","stat","/ailab"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+    restart: always

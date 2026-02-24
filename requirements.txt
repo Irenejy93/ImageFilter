@@ -1,0 +1,22 @@
+# ── 로컬 스크립트 (S3, 데이터 관리) ──────────────────────
+boto3
+Pillow
+python-dotenv
+pyyaml
+urllib3
+
+# ── ML / 학습 (코드 자동완성용 CPU 버전) ──────────────────
+torch --index-url https://download.pytorch.org/whl/cpu
+transformers
+datasets
+trl
+accelerate
+peft
+
+# ── 분석 / 유틸 ───────────────────────────────────────────
+scikit-learn
+pandas
+tqdm
+
+# ── 개발 도구 ─────────────────────────────────────────────
+ipykernel

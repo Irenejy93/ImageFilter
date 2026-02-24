@@ -1,0 +1,31 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "01. S3 신규 이미지 다운로드",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/01_s3_download_new.py",
+            "python": "${workspaceFolder}/.venv/bin/python",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "02. 검토 결과 data_filtered 정리",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/02_ingest_reviewed.py",
+            "args": ["--input", "./reviewed_input/2026-02-24", "--dry-run"],
+            "python": "${workspaceFolder}/.venv/bin/python",
+            "console": "integratedTerminal"
+        },
+        {
+            "name": "03. 로컬 이미지 예측",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/03.predict_local_image.py",
+            "args": ["--input", "./review_queue/2026-02-24"],
+            "python": "${workspaceFolder}/.venv/bin/python",
+            "console": "integratedTerminal"
+        }
+    ]
+}
